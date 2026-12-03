@@ -53,6 +53,15 @@ main{padding-right:44px}
 #hud .min{float:right;margin:-4px -4px 0 8px;padding:0 6px !important;border:0 !important;background:none !important;color:#9aa3b5 !important}
 #hud.small .body{display:none}
 @media (max-width:600px){#hud{font-size:12px;padding:8px 10px}#lt{font-size:15px}}
+/* live Voyager estimates */
+.fwss .live{position:absolute;display:block;box-sizing:border-box;border-radius:50%;border:1.5px dashed;z-index:4;pointer-events:none}
+.fwss .livelab{position:absolute;display:block;white-space:nowrap;z-index:4;text-align:right;transform:translateX(-100%);line-height:1.25;
+ text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000;font-family:"Futura-CondensedMedium","Futura Condensed Medium",Futura,"Futura PT Cond",Jost,"Arial Narrow",sans-serif;font-stretch:condensed}
+.fwss .livelab span{display:block}
+.fwss .livelab .k{color:#9aa3b5}
+.mk.live{background:none !important;height:0;border-top:2px dashed;margin-top:-1px;right:-8px;width:19px}
+#vnow{margin-top:6px;color:#9aa3b5;font-variant-numeric:tabular-nums}
+#vnow a{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
 /* ===== Solar system to scale (FWPhys) ===== */
 .fwss{position:relative;width:100%;max-width:841px;margin:0 auto;aspect-ratio:841/3921305;height:auto;
  background:#000;overflow:hidden;container-type:inline-size;line-height:1.2;color:#fff;
@@ -137,25 +146,25 @@ main{padding-right:44px}
 .fwss .e65{left:50.0000%;top:calc(68.70757855% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#8fb5f0;text-align:center}
 .fwss .e66{left:0;width:100%;top:70.20760139%;height:0;border-top:2px solid #f5e663;opacity:.8}
 .fwss .e67{left:50.0000%;top:calc(70.20862146% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#f5e663;text-align:center}
-.fwss .e68{left:49.6433%;top:83.13958686%;width:0.7134%;height:0.00015301%;background:#8fb5f0;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
-.fwss .e69{left:51.9025%;top:calc(83.14002039% - 0.96em);font-size:44px;font-size:min(5.2319cqw, 44px);transform:none;color:#8fb5f0;text-align:left}
-.fwss .e70{left:50.0000%;top:calc(83.14246856% - 0.96em);font-size:28px;font-size:min(3.3294cqw, 28px);transform:translateX(-50%);color:#fff;text-align:center}
-.fwss .e71{left:49.6433%;top:99.59332644%;width:0.7134%;height:0.00015301%;background:#f5e663;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
-.fwss .e72{left:51.9025%;top:calc(99.59375997% - 0.96em);font-size:44px;font-size:min(5.2319cqw, 44px);transform:none;color:#f5e663;text-align:left}
-.fwss .e73{left:50.0000%;top:calc(99.59620813% - 0.96em);font-size:28px;font-size:min(3.3294cqw, 28px);transform:translateX(-50%);color:#fff;text-align:center}
+.fwss .e68{left:49.6433%;top:83.25831555%;width:0.7134%;height:0.00015301%;background:#8fb5f0;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.fwss .e69{left:51.9025%;top:calc(83.25874908% - 0.96em);font-size:44px;font-size:min(5.2319cqw, 44px);transform:none;color:#8fb5f0;text-align:left}
+.fwss .e70{left:50.0000%;top:calc(83.26119725% - 0.96em);font-size:28px;font-size:min(3.3294cqw, 28px);transform:translateX(-50%);color:#fff;text-align:center}
+.fwss .e71{left:49.6433%;top:99.60543152%;width:0.7134%;height:0.00015301%;background:#f5e663;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.fwss .e72{left:51.9025%;top:calc(99.60586505% - 0.96em);font-size:44px;font-size:min(5.2319cqw, 44px);transform:none;color:#f5e663;text-align:left}
+.fwss .e73{left:50.0000%;top:calc(99.60831321% - 0.96em);font-size:28px;font-size:min(3.3294cqw, 28px);transform:translateX(-50%);color:#fff;text-align:center}
 .fwss .e74{left:14%;top:calc(3.01547065% - 0.96em);font-size:26px;font-size:min(3.0916cqw, 26px);width:72%;white-space:normal;color:#e9c96a;text-align:center}
-.fwss .e75{left:0;width:100%;top:79.64604373%;height:0;border-top:2px solid #8fb5f0;opacity:.8}
-.fwss .e76{left:50.0000%;top:calc(79.64706380% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#8fb5f0;text-align:center}
-.fwss .e77{left:0;width:100%;top:80.45637597%;height:0;border-top:2px solid #8fb5f0;opacity:.8}
-.fwss .e78{left:50.0000%;top:calc(80.45739604% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#8fb5f0;text-align:center}
-.fwss .e79{left:0;width:100%;top:82.96103926%;height:0;border-top:2px solid #8fb5f0;opacity:.8}
-.fwss .e80{left:50.0000%;top:calc(82.96205933% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#8fb5f0;text-align:center}
-.fwss .e81{left:0;width:100%;top:94.19715968%;height:0;border-top:2px solid #f5e663;opacity:.8}
-.fwss .e82{left:50.0000%;top:calc(94.19817975% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#f5e663;text-align:center}
-.fwss .e83{left:0;width:100%;top:95.94747080%;height:0;border-top:2px solid #f5e663;opacity:.8}
-.fwss .e84{left:50.0000%;top:calc(95.94849087% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#f5e663;text-align:center}
-.fwss .e85{left:0;width:100%;top:98.29494689%;height:0;border-top:2px solid #f5e663;opacity:.8}
-.fwss .e86{left:50.0000%;top:calc(98.29596696% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#f5e663;text-align:center}
+.fwss .e75{left:0;width:100%;top:79.42868679%;height:0;border-top:2px solid #8fb5f0;opacity:.8}
+.fwss .e76{left:50.0000%;top:calc(79.42970686% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#8fb5f0;text-align:center}
+.fwss .e77{left:0;width:100%;top:80.22027684%;height:0;border-top:2px solid #8fb5f0;opacity:.8}
+.fwss .e78{left:50.0000%;top:calc(80.22129690% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#8fb5f0;text-align:center}
+.fwss .e79{left:0;width:100%;top:82.66470604%;height:0;border-top:2px solid #8fb5f0;opacity:.8}
+.fwss .e80{left:50.0000%;top:calc(82.66572610% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#8fb5f0;text-align:center}
+.fwss .e81{left:0;width:100%;top:94.22373001%;height:0;border-top:2px solid #f5e663;opacity:.8}
+.fwss .e82{left:50.0000%;top:calc(94.22475008% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#f5e663;text-align:center}
+.fwss .e83{left:0;width:100%;top:95.97015237%;height:0;border-top:2px solid #f5e663;opacity:.8}
+.fwss .e84{left:50.0000%;top:calc(95.97117244% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#f5e663;text-align:center}
+.fwss .e85{left:0;width:100%;top:98.31116872%;height:0;border-top:2px solid #f5e663;opacity:.8}
+.fwss .e86{left:50.0000%;top:calc(98.31218879% - 0.96em);font-size:30px;font-size:min(3.5672cqw, 30px);transform:translateX(-50%);color:#f5e663;text-align:center}
 .fwss .e87{left:1.4%;top:calc(4.17117670% - 0.96em);font-size:26px;font-size:min(3.0916cqw, 26px);width:72%;white-space:normal;color:#e9c96a;text-align:left}
 .fwss .e88{left:1.4%;top:calc(8.33620110% - 0.96em);font-size:26px;font-size:min(3.0916cqw, 26px);width:72%;white-space:normal;color:#e9c96a;text-align:left}
 .fwss .e89{left:1.4%;top:calc(12.50122551% - 0.96em);font-size:26px;font-size:min(3.0916cqw, 26px);width:72%;white-space:normal;color:#e9c96a;text-align:left}
@@ -190,7 +199,7 @@ main{padding-right:44px}
 <p>A new entry in my to-scale “web comics” series.</p>
 <p>On 18 November 2026, Voyager 1 became the first human-made object to be one light-day from Earth. A radio signal now takes a full day to reach it. That’s easy to say and hard to picture, so here is the whole trip in one strip: the Sun, the planets, both Voyagers, and a dashed line for every minute light spends on the way out.</p>
 <p>Sizes and distances share one scale. At full width, one pixel is 6,608 km. The Sun is 210 pixels across, and Earth is about two. Yellow marks Voyager 1’s milestones, blue marks Voyager 2’s.</p>
-<p>One caveat. After their planetary flybys, both probes left the plane the planets orbit in: Voyager 1 is climbing about 35° north of it, and Voyager 2 is heading south. Their paths are laid out along a single line, so each probe sits at its true distance from the Sun but not in its true direction. The planets never line up like this either; each one sits at its mean distance.</p>
+<p>One caveat. After their planetary flybys, both probes left the plane the planets orbit in: Voyager 1 is climbing about 35° north of it, and Voyager 2 is heading south. Their paths are laid out along a single line, so each probe sits at its true distance from the Sun but not in its true direction. A solid marker shows each probe where this strip’s data is current (3 Dec 2026); a dashed ring shows a live estimate from your clock, using a constant-deceleration fit to the mission milestones. The planets never line up like this either; each one sits at its mean distance.</p>
 <p class="how">The bar on the right is a map of the whole journey: click any mark to jump there, or drag along it. Press “Travel at c” (or the C key) to ride along with a beam of light.</p>
 </header>
 <main>
@@ -265,10 +274,10 @@ main{padding-right:44px}
 <span class="a t e67"><span class="">Voyager 1 reaches interstellar space · 25 Aug 2012</span><span class="cd">Crosses the heliopause at about 122 AU,</span><span class="cd">the edge of the Sun's bubble of solar wind</span></span>
 <div class="a c body e68"></div>
 <span class="a t e69"><span class="">Voyager 2</span></span>
-<span class="a t e70"><span class="cd">~144 AU from the Sun (Dec 2026)</span><span class="cd">Heading ~30° south of the planets' plane,</span><span class="cd">so only its distance is true here</span><span class="cd">Reaches 1 light-day from Earth around Nov 2035</span><span class="cd dim">Marker not to scale: the dish is 3.7 m across.</span></span>
+<span class="a t e70"><span class="cd">144.2 AU from the Sun on 3 Dec 2026,</span><span class="cd">where this strip's data is current</span><span class="cd">Heading ~30° south of the planets' plane,</span><span class="cd">so only its distance is true here</span><span class="cd">Reaches 1 light-day from Earth around Nov 2035</span><span class="cd dim">Marker not to scale: the dish is 3.7 m across.</span></span>
 <div class="a c body e71"></div>
 <span class="a t e72"><span class="">Voyager 1</span></span>
-<span class="a t e73"><span class="cd">~172.5 AU from the Sun (Dec 2026)</span><span class="cd">1 light-day from Earth on 18 Nov 2026</span><span class="cd">Heading ~35° north of the planets' plane,</span><span class="cd">so only its distance is true here</span><span class="cd dim">Marker not to scale: the dish is 3.7 m across.</span></span>
+<span class="a t e73"><span class="cd">172.5 AU from the Sun on 3 Dec 2026,</span><span class="cd">where this strip's data is current</span><span class="cd">1 light-day from Earth on 18 Nov 2026</span><span class="cd">Heading ~35° north of the planets' plane,</span><span class="cd">so only its distance is true here</span><span class="cd dim">Marker not to scale: the dish is 3.7 m across.</span></span>
 <span class="a t e74"><span class="cd">How we first measured the speed of light: in 1676 Ole Rømer saw that Io slipped into Jupiter's shadow later when Earth was farther from Jupiter. He put the extra delay across Earth's orbit at about 22 minutes. The true value is 16.6 minutes, the time light takes to cross 2 AU.</span></span>
 <div class="a body e75"></div>
 <span class="a t e76"><span class="">Voyager 2: plasma instrument off · Oct 2024</span><span class="cd">Each probe loses about 4 W a year,</span><span class="cd">so instruments go off one by one.</span></span>
@@ -320,11 +329,12 @@ main{padding-right:44px}
   <div class="row"><button id="go">▶ Travel at c</button>
    <button data-m="1" class="on">1×</button><button data-m="10">10×</button><button data-m="100">100×</button><button data-m="1000">1000×</button></div>
   <div id="eta" style="margin-top:6px"></div>
+  <div id="vnow"></div>
  </div>
 </div>
 <script>
 (() => {
-const D = {"W": 841, "H": 3921305, "YS": 195.25, "C": 45.367586203450756, "AU": 22638.642546621137, "KM": 6608.076009501187, "marks": [[195.2, "The Sun", "sun"], [8958.7, "Mercury", "planet"], [16569.8, "Venus", "planet"], [22833.9, "Earth", "planet"], [34689.7, "Mars", "planet"], [50000.3, "Main asteroid belt", "belt"], [118015.8, "Jupiter", "planet"], [163518.6, "1 light-hour", "lh"], [217132.3, "Saturn", "planet"], [326841.9, "2 light-hours", "lh"], [434660.2, "Uranus", "planet"], [490165.2, "3 light-hours", "lh"], [653488.5, "4 light-hours", "lh"], [679354.5, "Kuiper belt", "belt"], [680939.2, "Neptune", "planet"], [816811.8, "5 light-hours", "lh"], [893968.9, "Pluto", "planet"], [917060.3, "Pale Blue Dot · 14 Feb 1990", "v1"], [980135.1, "6 light-hours", "lh"], [1143458.4, "7 light-hours", "lh"], [1306781.7, "8 light-hours", "lh"], [1470105.0, "9 light-hours", "lh"], [1633428.4, "10 light-hours", "lh"], [1796751.7, "11 light-hours", "lh"], [1895049.6, "Voyager 2 enters the heliosheath · 30 Aug 2007", "v2"], [1960075.0, "12 light-hours", "lh"], [2123398.3, "13 light-hours", "lh"], [2128227.6, "Voyager 1 enters the heliosheath · 16 Dec 2004", "v1"], [2286721.6, "14 light-hours", "lh"], [2450044.9, "15 light-hours", "lh"], [2613368.2, "16 light-hours", "lh"], [2694193.7, "Voyager 2 reaches interstellar space · 5 Nov 2018", "v2"], [2753054.2, "Voyager 1 reaches interstellar space · 25 Aug 2012", "v1"], [2776691.5, "17 light-hours", "lh"], [2940014.8, "18 light-hours", "lh"], [3103338.1, "19 light-hours", "lh"], [3123164.3, "Voyager 2: plasma instrument off · Oct 2024", "v2"], [3154939.9, "Voyager 2: LECP off · 24 Mar 2025", "v2"], [3253155.4, "Voyager 2: the 'Big Bang' · 4 Aug 2026", "v2"], [3260159.8, "Voyager 2 today", "v2"], [3266661.5, "20 light-hours", "lh"], [3429984.8, "21 light-hours", "lh"], [3593308.1, "22 light-hours", "lh"], [3693757.9, "Voyager 1 repaired · 18–20 Apr 2024", "v1"], [3756631.4, "23 light-hours", "lh"], [3762393.0, "Voyager 1: cosmic ray subsystem off", "v1"], [3854444.7, "Voyager 1: LECP off · 17 Apr 2026", "v1"], [3905361.1, "Voyager 1 today", "v1"], [3919954.7, "1 light-day from the Sun", "end"]], "RS": 105.25};
+const D = {"V1M": {"t0": 2012.65, "r0": 121.6, "v": 3.5818, "a": 0.0019}, "V2M": {"t0": 2018.85, "r0": 119.0, "v": 3.1363, "a": 0.00326}, "BUILD": 2026.9206, "BUILD_TXT": "3 Dec 2026", "CX": 420.5, "W": 841, "H": 3921305, "YS": 195.25, "C": 45.367586203450756, "AU": 22638.642546621137, "KM": 6608.076009501187, "marks": [[195.2, "The Sun", "sun"], [8958.7, "Mercury", "planet"], [16569.8, "Venus", "planet"], [22833.9, "Earth", "planet"], [34689.7, "Mars", "planet"], [50000.3, "Main asteroid belt", "belt"], [118015.8, "Jupiter", "planet"], [163518.6, "1 light-hour", "lh"], [217132.3, "Saturn", "planet"], [326841.9, "2 light-hours", "lh"], [434660.2, "Uranus", "planet"], [490165.2, "3 light-hours", "lh"], [653488.5, "4 light-hours", "lh"], [679354.5, "Kuiper belt", "belt"], [680939.2, "Neptune", "planet"], [816811.8, "5 light-hours", "lh"], [893968.9, "Pluto", "planet"], [917060.3, "Pale Blue Dot · 14 Feb 1990", "v1"], [980135.1, "6 light-hours", "lh"], [1143458.4, "7 light-hours", "lh"], [1306781.7, "8 light-hours", "lh"], [1470105.0, "9 light-hours", "lh"], [1633428.4, "10 light-hours", "lh"], [1796751.7, "11 light-hours", "lh"], [1895049.6, "Voyager 2 enters the heliosheath · 30 Aug 2007", "v2"], [1960075.0, "12 light-hours", "lh"], [2123398.3, "13 light-hours", "lh"], [2128227.6, "Voyager 1 enters the heliosheath · 16 Dec 2004", "v1"], [2286721.6, "14 light-hours", "lh"], [2450044.9, "15 light-hours", "lh"], [2613368.2, "16 light-hours", "lh"], [2694193.7, "Voyager 2 reaches interstellar space · 5 Nov 2018", "v2"], [2753054.2, "Voyager 1 reaches interstellar space · 25 Aug 2012", "v1"], [2776691.5, "17 light-hours", "lh"], [2940014.8, "18 light-hours", "lh"], [3103338.1, "19 light-hours", "lh"], [3114641.1, "Voyager 2: plasma instrument off · Oct 2024", "v2"], [3145681.7, "Voyager 2: LECP off · 24 Mar 2025", "v2"], [3241535.3, "Voyager 2: the 'Big Bang' · 4 Aug 2026", "v2"], [3264815.5, "Voyager 2 · 3 Dec 2026", "v2"], [3266661.5, "20 light-hours", "lh"], [3429984.8, "21 light-hours", "lh"], [3593308.1, "22 light-hours", "lh"], [3694799.8, "Voyager 1 repaired · 18–20 Apr 2024", "v1"], [3756631.4, "23 light-hours", "lh"], [3763282.4, "Voyager 1: cosmic ray subsystem off", "v1"], [3855080.8, "Voyager 1: LECP off · 17 Apr 2026", "v1"], [3905835.8, "Voyager 1 · 3 Dec 2026", "v1"], [3919954.7, "1 light-day from the Sun", "end"]], "RS": 105.25};
 const strip = document.querySelector('.fwss');
 const bar = document.getElementById('bar'), track = document.getElementById('track'), thumb = document.getElementById('thumb');
 const front = document.getElementById('front'), hud = document.getElementById('hud');
@@ -384,7 +394,7 @@ function update() {
   const y0 = (scrollY - g.top) / g.u, y1 = (scrollY + innerHeight - g.top) / g.u;
   thumb.style.top = (f(y0) * 100) + '%';
   thumb.style.height = Math.max(4, (f(y1) - f(y0)) * g.th) + 'px';
-  let c = null; for (const m of marks) { if (m.kind !== 'lh' && m.y <= y + 1) c = m; }
+  let c = null; for (const m of marks) { if (m.kind !== 'lh' && m.y <= y + 1 && (!c || m.y >= c.y)) c = m; }
   if (c !== cur) { if (cur) { cur.mk.classList.remove('cur'); cur.lab && cur.lab.classList.remove('cur'); } cur = c; if (cur) { cur.mk.classList.add('cur'); cur.lab && cur.lab.classList.add('cur'); } }
 }
 let pend = false;
@@ -452,6 +462,44 @@ addEventListener('keydown', e => {
 let keepY = null;
 new ResizeObserver(() => { const y = keepY ?? unitNow(); measure(); layoutLabels(); if (keepY !== null) scrollTo(0, scrollFor(y)); pos = scrollY; update(); }).observe(strip);
 addEventListener('resize', () => { keepY = unitNow(); requestAnimationFrame(() => { measure(); layoutLabels(); scrollTo(0, scrollFor(keepY)); keepY = null; pos = scrollY; update(); }); });
+// Live Voyager positions: constant-deceleration fits, evaluated at the reader's clock
+const AUKM = 149597870.7;
+const yearNow = () => { const d = Date.now(), y = new Date(d).getUTCFullYear(), a = Date.UTC(y, 0, 1), b = Date.UTC(y + 1, 0, 1); return y + (d - a) / (b - a); };
+const rm = (m, t) => { const dt = t - m.t0; return m.r0 + m.v * dt - 0.5 * m.a * dt * dt; };
+const vm = (m, t) => m.v - m.a * (t - m.t0);
+const fsz = px => `min(${(px / D.W * 100).toFixed(4)}cqw, ${px}px)`;
+const LIVE = [{ m: D.V1M, col: '#f5e663', name: 'Voyager 1', kind: 'v1' }, { m: D.V2M, col: '#8fb5f0', name: 'Voyager 2', kind: 'v2' }];
+const vnow = document.getElementById('vnow');
+LIVE.forEach((L, i) => {
+  L.ring = document.createElement('div'); L.ring.className = 'live'; L.ring.style.borderColor = L.col; strip.appendChild(L.ring);
+  L.lab = document.createElement('span'); L.lab.className = 'livelab'; L.lab.style.color = L.col; L.lab.style.fontSize = fsz(22); strip.appendChild(L.lab);
+  const mk = document.createElement('div'); mk.className = 'mk live'; mk.style.borderColor = L.col; track.appendChild(mk);
+  const lab = document.createElement('div'); lab.className = 'lab ' + L.kind; lab.textContent = L.name + ' now (live)'; track.appendChild(lab);
+  L.mark = { y: 0, label: lab.textContent, kind: L.kind, mk, lab }; marks.push(L.mark);
+});
+function placeLive(relayout) {
+  const t = yearNow(), parts = [];
+  LIVE.forEach((L, i) => {
+    const r = rm(L.m, t), v = vm(L.m, t) * 4.7405, y = D.YS + r * D.AU, yy = Math.min(y, D.H - 140), R = 7;
+    Object.assign(L.ring.style, { left: ((D.CX - R) / D.W * 100) + '%', top: ((yy - R) / D.H * 100) + '%', width: (2 * R / D.W * 100) + '%', height: (2 * R / D.H * 100) + '%' });
+    // keep clear of the solid marker's note block (it spans about -60 to +330 units around the solid marker)
+    const ys = D.YS + rm(L.m, D.BUILD) * D.AU, clash = yy > ys - 60 && yy < ys + 330;
+    Object.assign(L.lab.style, { left: ((D.CX - 18) / D.W * 100) + '%',
+      top: clash ? `calc(${((ys + 360) / D.H * 100).toFixed(8)}%)` : `calc(${((yy - 10) / D.H * 100).toFixed(8)}% - 3.75em)` });
+    L.lab.dataset.clash = clash ? '1' : '';
+    const km = Math.round(r * AUKM).toLocaleString('en-GB');
+    L.lab.innerHTML = (y > yy ? `<span>${L.name} now: past the end of the strip</span>` : `<span>${L.name} now · live estimate</span>${L.lab.dataset.clash ? '<span>(the dashed ring above)</span>' : ''}`) +
+      `<span>${r.toFixed(3)} AU · ${km} km</span><span class="k">${v.toFixed(2)} km/s · ${(v * 3600 / D.KM).toFixed(1)} units an hour here</span>`;
+    L.mark.y = yy; L.mark.mk.style.top = L.mark.lab.style.top = (f(yy) * 100) + '%';
+    parts.push(`<a data-i="${i}" style="color:${L.col}">${L.name}</a> ${km} km`);
+  });
+  vnow.innerHTML = 'Now: ' + parts.join(' · ');
+  if (relayout) layoutLabels();
+}
+vnow.addEventListener('click', e => { const a = e.target.closest('a[data-i]'); if (a) { stopTravel(); measure(); animateTo(scrollFor(LIVE[+a.dataset.i].mark.y)); } });
+placeLive(false);
+setInterval(() => placeLive(false), 1000);
+setInterval(() => { placeLive(true); update(); }, 60000);
 measure(); layoutLabels(); update();
 })();
 </script>
