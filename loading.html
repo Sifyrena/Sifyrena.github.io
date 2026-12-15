@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your World is Loading, Please Wait</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,300;1,300&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    height: 100vh; height: 100dvh; overflow: hidden;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 20px;
+    padding: 48px 28px 28px; text-align: center;
+    background: #000; color: #fff;
+    font-family: "Josefin Sans", "Avenir Next", Futura, sans-serif; font-weight: 300;
+  }
+  #stage { display: grid; place-items: center; min-height: 0; }
+  #photo {
+    max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain;
+    background: #fff; border: 6px solid #fff;
+    opacity: 0; transition: opacity .5s;
+  }
+  #info { min-height: 92px; opacity: 0; transition: opacity .5s; }
+  .show #photo, .show #info { opacity: 1; }
+  #caption {
+    max-width: 68ch; margin: 0 auto 8px; font-size: 19px; line-height: 1.45;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
+  }
+  #source { color: #aaa; font-size: 16px; }
+  h1 { font-size: clamp(21px, 4vw, 38px); font-weight: 300; }
+  #credit { color: #ffe600; font-size: 14px; font-style: italic; text-align: right; visibility: hidden; opacity: 0; transition: opacity 1s; }
+  #credit .copy { display: none; }
+  /* Small screens: one line that rests at its start for 4s, then scrolls round for 10s. The second copy makes the loop seamless. */
+  @media (max-width: 440px) and (prefers-reduced-motion: no-preference) {
+    #credit { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-align: left; }
+    #credit .scroll { display: inline-block; }
+    #credit.playing .scroll { animation: scroll 14s linear infinite; }
+    #credit .scroll span { display: inline-block; padding-right: 48px; }
+  }
+  @keyframes scroll { 0%, 28.6% { transform: none; } 100% { transform: translateX(-50%); } }
+  #credit.playing { visibility: visible; opacity: 1; }
+  #dots { position: absolute; }
+  #player { position: fixed; top: 4px; right: 8px; left: 8px; display: flex; justify-content: flex-end; align-items: center; }
+  #sound {
+    flex: none; padding: 10px;
+    background: none; border: 0; color: #aaa; font: inherit; font-size: 16px; cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) { #photo, #info { transition: none; } }
+</style>
+</head>
+<body>
+<div id="stage"><img id="photo" alt=""></div>
+<div id="info">
+  <p id="caption"></p>
+  <a id="source" target="_blank" rel="noopener"></a>
+</div>
+<div>
+  <h1>Loading, Please Wait<span id="dots" aria-hidden="true"></span></h1>
+</div>
+
+<div id="player">
+  <p id="credit"><span class="scroll"><span>Now playing: Iridium Point - "Orange / Kubrick" (Loading Loop Mix)</span><span class="copy" aria-hidden="true">Now playing: Iridium Point - "Orange / Kubrick" (Loading Loop Mix)</span></span></p>
+  <button id="sound">Sound on</button>
+</div>
+
+<script>
+// Settings
+const SECONDS_PER_IMAGE = 8;
+const MIN_CAPTION_WORDS = 6; // "longer than 5 words"
+const MAX_VIEWS_PER_DAY = 10; // lower = more obscure
+const WIKI = "https://en.wikipedia.org"; // try https://fr.wikipedia.org etc.
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pick = list => list[Math.floor(Math.random() * list.length)];
+
+async function api(params) {
+  const query = new URLSearchParams({ format: "json", formatversion: "2", origin: "*", ...params });
+  const res = await fetch(`${WIKI}/w/api.php?${query}`, { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`Wikipedia returned ${res.status}`);
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.info);
+  return data;
+}
+
+// Obscure = hardly anyone reads the article. Living people are left out entirely.
+function isObscure(page) {
+  // "1935 in Canada", "1911 Chicago Cubs season": obscure pages full of famous faces
+  if (/\b(1[5-9]|20)\d\d\b/.test(page.title)) return false;
+  if (POLITICS.test(page.title) || EXPLICIT.test(page.title)) return false;
+  const days = Object.values(page.pageviews ?? {}).filter(v => v !== null);
+  if (!days.length) return false; // no figures, so can't tell
+  const average = days.reduce((a, b) => a + b, 0) / days.length;
+  const living = (page.categories ?? []).some(c => /:Living people$/.test(c.title));
+  return average <= MAX_VIEWS_PER_DAY && !living;
+}
+
+// Long enough, and reads like English rather than a list of names
+function isGoodCaption(caption) {
+  const words = caption.match(/(?<![\p{L}\d])[A-Za-z]+(?:['’-][A-Za-z]+)*(?![\p{L}\d])/gu) ?? [];
+  return words.length >= MIN_CAPTION_WORDS &&
+    /\b(the|of|and|with|from|by|at|for|in|on|to|is|was|are|were|as)\b/i.test(caption);
+}
+
+// Logos, flags, maps and the like, judged by file name and caption
+const BORING = /logo|wordmark|icon|emblem|seal of|coats? of arms|\barms of\b|herald|blazon|escutcheon|crest|flag|badge|\bmaps?\b|\bmapa\b|\bkarte\b|\bcarte\b|openstreetmap|location|locator|highlighted|boundar|poster|album|cover/i;
+
+// Sex, nudity, disease and gore, checked in titles, captions, file names and categories
+const EXPLICIT = new RegExp([
+  "\\b(sex|sexes|sexual\\w*|sexuality|nud(e|es|ity|ism|ist)|naked|topless|bdsm|hiv|aids|std|sti|anal|anus|semen|sperm\\w*|vulva\\w*|rape[ds]?|gore|lesions?|ulcers?|rash|wounds?|wounded|corpses?|cadavers?|hanged|lynch\\w*)\\b",
+  "porn|erotic|fetish|genital|penis|penile|vagina|breast|nipple|orgasm|masturbat|intercourse|copulat|prostitut|brothel|stripper|striptease|condom|contracepti",
+  "disease|syndrome|disorder|infecti|epidemic|pandemic|covid|cancer|carcinoma|tumou?r|leprosy|smallpox|syphilis|gonorrh|tubercul|cholera|malaria|plague|virus|viral|bacteri|parasit|patholog|medical condition|deformit|birth defect|surgery|surgical|amputat|autops|dermat|gangrene|necro",
+  "massacre|genocide|holocaust|execution|beheading|decapitat|mutilat|tortur|dead bod|suicide|murder"
+].join("|"), "i");
+
+// Wikipedia's own list of images it restricts, loaded once. Nothing is shown without it.
+let restricted = null;
+async function loadRestricted() {
+  if (restricted) return;
+  const data = await api({ action: "parse", page: "MediaWiki:Bad image list", prop: "links" });
+  const files = data.parse.links.filter(l => l.ns === 6).map(l => fileKey(l.title));
+  if (!files.length) throw new Error("Restricted image list was empty");
+  restricted = new Set(files);
+}
+const fileKey = name => name.replace(/^[^:]*:/, "").replace(/_/g, " ").trim().toLowerCase();
+
+// Elections and governments, which are mostly maps and politicians
+const POLITICS = /election|electoral|referendum|government|cabinet|ministry|minister|parliament|legislat|assembly|senate|congress|constituency|politic|municipal council|city council/i;
+
+// Random obscure articles that have at least one image
+let titles = [];
+async function nextTitle() {
+  while (!titles.length) {
+    const data = await api({
+      action: "query", generator: "random", grnnamespace: "0", grnlimit: "20",
+      prop: "pageimages|pageviews|categories", piprop: "name", pilimit: "20",
+      pvipdays: "30", clcategories: "Category:Living people", cllimit: "max"
+    });
+    titles = (data.query?.pages ?? []).filter(p => p.pageimage && isObscure(p)).map(p => p.title);
+    if (!titles.length) await sleep(1000);
+  }
+  return titles.pop();
+}
+
+// Captioned images in an article, using the captions written there
+async function captionedImages(title) {
+  const data = await api({ action: "parse", page: title, prop: "text|categories", redirects: "1" });
+  if (data.parse.categories.some(c => EXPLICIT.test(c.category.replace(/_/g, " ")))) return [];
+  const doc = new DOMParser().parseFromString(data.parse.text, "text/html");
+  doc.querySelectorAll("style, script, sup.reference").forEach(el => el.remove());
+  const found = [];
+  const add = (img, captionEl) => {
+    const caption = captionEl?.textContent.replace(/\s+/g, " ").trim();
+    if (!img || !caption || !isGoodCaption(caption) || Number(img.dataset.fileWidth) < 300) return;
+    if (Number(img.getAttribute("width")) < 100) return; // skip flags and icons
+    const src = new URL(img.getAttribute("src"), WIKI).href;
+    // Files stored on Wikipedia itself, not Commons, are mostly logos and cover art
+    if (!src.includes("/wikipedia/commons/") || /\.svg/i.test(src)) return;
+    if (BORING.test(decodeURIComponent(src).replace(/_/g, " ")) || BORING.test(caption)) return;
+    const parts = new URL(src).pathname.split("/");
+    const file = decodeURIComponent(parts.at(src.includes("/thumb/") ? -2 : -1)).replace(/_/g, " ");
+    if (POLITICS.test(caption) || EXPLICIT.test(caption) || EXPLICIT.test(file)) return;
+    if (restricted.has(fileKey("File:" + file))) return;
+    // Ask for a larger version when the original is big enough
+    const fileWidth = Number(img.dataset.fileWidth);
+    const size = [960, 500, 330].find(w => w < fileWidth);
+    const large = size ? src.replace(/\/\d+px-/, `/${size}px-`) : src;
+    found.push({ title: data.parse.title, caption, src, large });
+  };
+  doc.querySelectorAll("figure").forEach(f =>
+    add(f.querySelector("img"), f.querySelector("figcaption")));
+  doc.querySelectorAll(".infobox-image").forEach(c =>
+    add(c.querySelector("img"), c.querySelector(".infobox-caption")));
+  doc.querySelectorAll("li.gallerybox").forEach(g =>
+    add(g.querySelector("img"), g.querySelector(".gallerytext")));
+  return found;
+}
+
+function preload(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const timer = setTimeout(() => reject(new Error("Image timed out")), 15000);
+    img.onload = () => { clearTimeout(timer); resolve(url); };
+    img.onerror = () => { clearTimeout(timer); reject(new Error("Image failed")); };
+    img.src = url;
+  });
+}
+
+// Keeps trying until it has an image ready to show
+async function nextSlide() {
+  for (;;) {
+    try {
+      await loadRestricted();
+      const images = await captionedImages(await nextTitle());
+      if (!images.length) continue;
+      const slide = pick(images);
+      slide.url = await preload(slide.large).catch(() => preload(slide.src));
+      return slide;
+    } catch (err) {
+      console.warn(err);
+      await sleep(3000);
+    }
+  }
+}
+
+let dots = 0;
+setInterval(() => { $("dots").textContent = ".".repeat(dots = (dots + 1) % 4); }, 500);
+
+(async function loop() {
+  let upcoming = nextSlide();
+  for (;;) {
+    const slide = await upcoming;
+    document.body.classList.remove("show");
+    await sleep(500);
+    $("photo").src = slide.url;
+    $("photo").alt = slide.caption;
+    $("caption").textContent = slide.caption;
+    $("source").textContent = `From “${slide.title}” on Wikipedia`;
+    $("source").href = `${WIKI}/wiki/${encodeURIComponent(slide.title.replace(/ /g, "_"))}`;
+    await $("photo").decode().catch(() => {});
+    document.body.classList.add("show");
+    upcoming = nextSlide(); // fetch the next one while this one is showing
+    await sleep(SECONDS_PER_IMAGE * 1000);
+  }
+})();
+</script>
+
+<script>
+// Three loops adapted from "Kubrick". Their lengths share no common factor,
+// so the combination takes about 57 hours to repeat.
+// Note names follow the Logic event list (C3 = middle C).
+const CHORDS = { period: 88, step: 11, level: .5, notes: [
+  ["D#3", "F#3", "D#4", "F#4", "A#4"],       // bar 16
+  ["C#3", "F#3", "C#4", "D#4", "F#4"],       // bar 17
+  ["B2", "G#3", "B3", "D#4", "F#4"],         // bar 18
+  ["B2", "C#3", "F3", "G#3", "C#4", "F4"],   // bar 27
+  ["A#2", "D#3", "G#3", "A#3", "D#4"],       // bar 20
+  ["G#2", "C#3", "F#3", "G#3", "C#4"],       // bar 21
+  ["A#2", "F3", "G#3", "A#3", "D#4"],        // bar 22
+  ["G#2", "C#3", "D#3", "F#3", "C#4"]        // bar 23
+] };
+// Low notes of bars 1-14, minus A# and F, which clash when the loops drift
+const BASS = { period: 63, step: 7, level: .5,
+  notes: ["F#1", "B1", "G#1", "F#1", "C#2", "F#1", "G#1", "C#2", "D#2"] };
+// Breathing, a hard drive thinking, and the repeated G#3 of bars 8-13 as a bell
+const ROOM = { period: 37, level: .5, pulse: 1.5,
+  breaths: [1, 25], ticksAt: 12, ticks: [0, 1, 2, 3, 4, 5], bellNote: "G#3", bells: [1, 4] };
+
+function midi(name) {
+  const [, pitch, octave] = name.match(/^([A-G]#?)(\d)$/);
+  return 12 * (Number(octave) + 2) +
+    ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].indexOf(pitch);
+}
+const hz = name => 440 * 2 ** ((midi(name) - 69) / 12);
+
+function createMusic(ctx, only) {
+  const master = ctx.createGain();
+  master.gain.value = .8;
+  const limiter = ctx.createDynamicsCompressor();
+  master.connect(limiter).connect(ctx.destination);
+
+  // A large empty space: seven seconds of decaying noise
+  const space = ctx.createBuffer(2, ctx.sampleRate * 7, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const data = space.getChannelData(c);
+    let smooth = 0;
+    for (let i = 0; i < data.length; i++) {
+      smooth += ((Math.random() * 2 - 1) - smooth) * .25;
+      data[i] = smooth * (1 - i / data.length) ** 3;
+    }
+  }
+  const reverb = ctx.createConvolver();
+  reverb.buffer = space;
+  reverb.connect(master);
+
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+  noise.getChannelData(0).forEach((_, i, d) => { d[i] = Math.random() * 2 - 1; });
+
+  function channel(level, wet) {
+    const out = ctx.createGain(), send = ctx.createGain();
+    out.gain.value = level;
+    send.gain.value = wet;
+    out.connect(master);
+    out.connect(send).connect(reverb);
+    return out;
+  }
+  // Rise, hold, fall
+  function envelope(out, t, peak, rise, hold, fall) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + rise);
+    g.gain.setValueAtTime(peak, t + rise + hold);
+    g.gain.setTargetAtTime(0, t + rise + hold, fall / 5);
+    g.connect(out);
+    return g;
+  }
+  function tone(out, type, freq, detune, t, length) {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = freq;
+    o.detune.value = detune;
+    o.connect(out);
+    o.start(t);
+    o.stop(t + length);
+  }
+  function hiss(out, type, freq, q, t, length) {
+    const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter();
+    src.buffer = noise;
+    src.loop = true;
+    filter.type = type;
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    src.connect(filter).connect(out);
+    src.start(t, Math.random() * 3);
+    src.stop(t + length);
+    return filter;
+  }
+
+  const chordOut = channel(CHORDS.level, .6);
+  const bassOut = channel(BASS.level, .15);
+  const roomOut = channel(ROOM.level, .8);
+
+  function chord(t, names) {
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(350, t);
+    filter.frequency.linearRampToValueAtTime(1300, t + 5);
+    filter.frequency.linearRampToValueAtTime(350, t + 13);
+    filter.connect(chordOut);
+    names.forEach((name, i) => { // rolled slowly upwards
+      const at = t + i * .35;
+      const pad = envelope(filter, at, .05, 3, 5, 4);
+      for (const detune of [-7, 6]) tone(pad, "sawtooth", hz(name), detune, at, 13);
+      // a soft struck note on top, a memory of the piano
+      const key = envelope(chordOut, at, .05, .015, 0, 5);
+      tone(key, "sine", hz(name), 0, at, 6);
+    });
+  }
+  function bass(t, name) {
+    tone(envelope(bassOut, t, .3, .8, 3.2, 3), "sine", hz(name), 0, t, 8);
+    tone(envelope(bassOut, t, .12, .8, 3.2, 3), "triangle", hz(name), 4, t, 8);
+    tone(envelope(bassOut, t, .15, 1.2, 2.8, 3), "sine", hz(name) / 2, 0, t, 8);
+  }
+  function breath(t) {
+    const filter = hiss(envelope(roomOut, t, .16, 3.5, .5, 5), "bandpass", 300, 1.2, t, 10);
+    filter.frequency.setValueAtTime(300, t);
+    filter.frequency.linearRampToValueAtTime(900, t + 3.5);
+    filter.frequency.linearRampToValueAtTime(250, t + 9);
+  }
+  function tick(t) {
+    for (let i = 0, at = t; i < 3 + Math.random() * 4; i++, at += .04 + Math.random() * .09)
+      hiss(envelope(roomOut, at, .12, .001, .002, .03), "bandpass", 1500 + Math.random() * 1500, 5, at, .1);
+  }
+  function bell(t) {
+    [[1, .12, 7], [2, .04, 4], [3, .02, 2.5], [5.4, .006, 1]].forEach(([ratio, peak, fall]) =>
+      tone(envelope(roomOut, t, peak, .005, 0, fall), "sine", hz(ROOM.bellNote) * ratio, 0, t, fall + 1));
+  }
+
+  const loops = {
+    chords: { period: CHORDS.period, events: CHORDS.notes.map((n, i) => [i * CHORDS.step, t => chord(t, n)]) },
+    bass: { period: BASS.period, events: BASS.notes.map((n, i) => [i * BASS.step, t => bass(t, n)]) },
+    room: { period: ROOM.period, events: [
+      ...ROOM.breaths.map(at => [at, breath]),
+      ...ROOM.ticks.map(p => [ROOM.ticksAt + p * ROOM.pulse, tick]),
+      ...ROOM.bells.map(p => [ROOM.ticksAt + p * ROOM.pulse, bell])
+    ].sort((a, b) => a[0] - b[0]) }
+  };
+  const playing = Object.entries(loops).filter(([name]) => !only || name === only)
+    .map(([, loop]) => ({ ...loop, next: 0 }));
+  const start = ctx.currentTime + .2;
+  // Queue everything due before the given time
+  return until => {
+    for (const loop of playing) for (;;) {
+      const [at, play] = loop.events[loop.next % loop.events.length];
+      const t = start + at + Math.floor(loop.next / loop.events.length) * loop.period;
+      if (t > until) break;
+      // Skip anything missed, e.g. while the computer slept
+      if (t >= ctx.currentTime) play(t);
+      loop.next++;
+    }
+  };
+}
+
+// Browsers only allow sound after a click
+let audio = null;
+$("sound").addEventListener("click", async () => {
+  if (!audio) {
+    audio = new AudioContext();
+    const schedule = createMusic(audio);
+    const queue = () => schedule(audio.currentTime + 4);
+    queue();
+    setInterval(queue, 1000);
+    await audio.resume();
+  } else {
+    await (audio.state === "running" ? audio.suspend() : audio.resume());
+  }
+  const playing = audio.state === "running";
+  $("sound").textContent = playing ? "Sound off" : "Sound on";
+  $("credit").classList.toggle("playing", playing);
+});
+</script>
+</body>
+</html>
